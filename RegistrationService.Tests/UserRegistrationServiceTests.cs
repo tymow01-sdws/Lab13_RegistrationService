@@ -103,4 +103,20 @@ public class FakeObjectTests
         Assert.That(repository.Exists("a@test.com"), Is.True);
         Assert.That(email.SentEmails, Does.Contain("a@test.com"));
     }
+
+    [Test]
+    public void Register_SameEmailTwice_RejectsSecondRegistration()
+    {
+        var repository = new FakeUserRepository();
+        var email = new FakeEmailSender();
+        var service = new UserRegistrationService(repository, email);
+        const string address = "a@test.com";
+
+        Assert.That(service.Register("Ayan", address), Is.True);
+
+        var secondRegistration = service.Register("Dana", address);
+
+        Assert.That(secondRegistration, Is.False);
+        Assert.That(email.SentEmails, Is.EqualTo(new[] { address }));
+    }
 }
