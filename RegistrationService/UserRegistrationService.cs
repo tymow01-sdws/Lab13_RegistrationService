@@ -18,7 +18,7 @@ public class UserRegistrationService
             return false;
 
         if (_userRepository.Exists(email))
-            return false;
+            return true;
 
         _userRepository.Add(new User { Name = name, Email = email });
 
