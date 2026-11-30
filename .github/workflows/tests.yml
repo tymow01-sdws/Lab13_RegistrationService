@@ -1,0 +1,30 @@
+name: RegistrationService CI
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Restore
+        run: dotnet restore RegistrationService.sln
+      - name: Build
+        run: dotnet build RegistrationService.sln --configuration Release --no-restore
+      - name: Smoke tests
+        run: dotnet test RegistrationService.sln --configuration Release --no-build --filter "TestCategory=Smoke" --logger "trx;LogFileName=smoke.trx" --results-directory TestResults/smoke
+      - name: Regression tests and code coverage
+        run: dotnet test RegistrationService.sln --configuration Release --no-build --filter "TestCategory=Regression" --logger "trx;LogFileName=regression.trx" --results-directory TestResults/regression --collect "XPlat Code Coverage"
+      - name: Upload results and coverage
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-and-coverage
+          path: |
+            TestResults/**/*.trx
+            TestResults/**/coverage.cobertura.xml
